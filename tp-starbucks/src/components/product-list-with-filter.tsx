@@ -5,12 +5,14 @@ import Link from "next/link";
 
 import { ProductFilters } from "./product-filters";
 import { ProductGrid } from "./product-grid";
-import getProductCategories from "@/lib/queries";
 import type { ProductFilterResult } from "@/app/type";
+import type { ProductsCategoryData } from "@/tp-kit/data/products-category.data";
 
-export function ProductListWithFilters() {
-    const categories = getProductCategories();
+type Props = {
+    categories: ProductsCategoryData[];
+};
 
+export function ProductListWithFilters({ categories }: Props) {
     const [filters, setFilters] = useState<ProductFilterResult>({
         categoriesSlug: [],
     });

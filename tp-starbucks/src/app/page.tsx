@@ -1,16 +1,15 @@
-"use client";
-
-import { useState } from "react";
-import Link from "next/link";
+import { db } from "@/db";
 
 // Components
 import { SectionContainer } from "@/tp-kit/components/section-container";
 import { BreadCrumbs } from "@/tp-kit/components/breadcrumbs";
-import { ProductGrid } from "@/components/product-grid";
-import { ProductFilters } from "@/components/product-filters";
 import { ProductListWithFilters } from "@/components/product-list-with-filter";
 
-export default function Page() {
+export default async function Page() {
+    const categories = await db.query.productCategoryTable.findMany({
+        with: { products: true },
+    });
+
     return (
         <main>
             <SectionContainer>
@@ -21,7 +20,7 @@ export default function Page() {
             </SectionContainer>
 
             <SectionContainer>
-                <ProductListWithFilters />
+                <ProductListWithFilters categories={categories} />
             </SectionContainer>
         </main>
     );
