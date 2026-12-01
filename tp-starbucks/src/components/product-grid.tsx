@@ -1,6 +1,7 @@
 import { Button } from "@/tp-kit/components/button";
 import { ProductCardLayout } from "@/tp-kit/components/products/product-card-layout";
-import { ProductData } from "@/tp-kit/types";
+import type { ProductData } from "@/tp-kit/types";
+import { AddToCartButton } from "./add-to-cart-button/add-to-cart-button";
 
 type Props = {
     products: ProductData[];
@@ -19,14 +20,7 @@ export function ProductGrid({
                         product={product}
                         className="font-montserrat text-sm font-semibold"
                         button={
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                fullWidth
-                                className="font-sans"
-                            >
-                                Ajouter au panier
-                            </Button>
+                            <AddToCartButton product={product} />
                         }
                     />
                 </li>
