@@ -1,6 +1,7 @@
 "use client";
 
-import { Controller, useForm } from "react-hook-form";
+import { useEffect } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
 
 import { Button } from "@/tp-kit/components/button";
@@ -20,19 +21,22 @@ type FormValues = {
 };
 
 export function ProductFilters({ categories, onChange }: Props) {
-    const { control, handleSubmit } = useForm<FormValues>({
+    const { control } = useForm<FormValues>({
         defaultValues: { search: "", categoriesSlug: [] },
     });
 
-    function onSubmit(values: FormValues) {
+    const search = useWatch({ control, name: "search" });
+    const categoriesSlug = useWatch({ control, name: "categoriesSlug" });
+
+    useEffect(() => {
         onChange({
-            categoriesSlug: values.categoriesSlug,
-            search: values.search.trim() || undefined,
+            categoriesSlug,
+            search: search.trim() || undefined,
         });
-    }
+    }, [search, categoriesSlug]);
 
     return (
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 font-sans">
+        <form onSubmit={(e) => e.preventDefault()} className="flex flex-col gap-4 font-sans">
             <Controller
                 name="search"
                 control={control}
@@ -75,10 +79,6 @@ export function ProductFilters({ categories, onChange }: Props) {
                     </div>
                 )}
             />
-
-            <Button type="submit" variant="primary" size="sm" className="font-sans" fullWidth>
-                Filtrer
-            </Button>
         </form>
     );
 }
