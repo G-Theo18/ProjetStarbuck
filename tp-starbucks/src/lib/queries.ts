@@ -1,37 +1,47 @@
 import { notFound } from "next/navigation";
-import { PRODUCTS_CATEGORY_DATA, ProductsCategoryData } from "@/tp-kit/data/products-category.data";
+import { db } from "@/db";
+import { PRODUCTS_CATEGORY_DATA, type ProductsCategoryData } from "@/tp-kit/data/products-category.data";
 import { cache } from "react";
-
-type Product = ProductsCategoryData["products"][number];
 
 export default function getProductCategories(): ProductsCategoryData[] {
     return PRODUCTS_CATEGORY_DATA;
 }
 
-export const getCategoryFromSlug = cache(async (slug: string): Promise<ProductsCategoryData> => {
-    const category = PRODUCTS_CATEGORY_DATA.find(
-        (category) => category.slug === slug
-    );
+export const getCategoryFromSlug = cache(async (slug: string) => {
+    const category = await db.query.productCategoryTable.findFirst({
+        where: { slug },
+        with: { products: true },
+    });
 
     if (!category) {
         notFound();
     }
-
+    
     console.log("call")
 
     return category;
 });
 
-export async function getProductFromSlug(categorySlug: string, productSlug: string): Promise<Product> {
-    const category = await getCategoryFromSlug(categorySlug);
+export const getProductFromSlug = cache(async (categorySlug: string, productSlug: string) => {
+        const product = await db.query.productTable.findFirst({
+            where: { path: `${categorySlug}/${productSlug}` },
+            with: {
+                category: {
+                    with: {
+                        products: {
+                            where: { slug: { ne: productSlug } },
+                        },
+                    },
+                },
+            },
+        });
 
-    const product = category.products.find(
-        (product) => product.slug === productSlug
-    );
+        if (!product || !product.category) {
+            notFound();
+        }
 
-    if (!product) {
-        notFound();
+        console.log("call")
+
+        return { ...product, category: product.category };
     }
-
-    return product;
-}
+)

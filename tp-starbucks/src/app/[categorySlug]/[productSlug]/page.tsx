@@ -1,12 +1,11 @@
 import Image from "next/image";
 
-import { getCategoryFromSlug, getProductFromSlug } from "@/lib/queries";
+import { getProductFromSlug } from "@/lib/queries";
 
 // Components
 import { SectionContainer } from "@/tp-kit/components/section-container";
 import { BreadCrumbs } from "@/tp-kit/components/breadcrumbs";
 import { ProductRating } from "@/tp-kit/components/products/product-rating";
-import { Button } from "@/tp-kit/components/button";
 import { ProductGrid } from "@/components/product-grid";
 import { ProductAttribute, ProductAttributesTable } from "@/components/ProductAttributesTable";
 import { AddToCartButton } from "@/components/add-to-cart-button/add-to-cart-button";
@@ -23,7 +22,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
     return {
         title: product.name,
-        description: product.desc?.trim() || "Succombez pour notre ${product.name} et commandez-le sur notre site !",
+        description: product.desc?.trim() || `Succombez pour notre ${product.name} et commandez-le sur notre site !`,
     };
 }
 
@@ -37,12 +36,10 @@ const ATTRIBUTES: ProductAttribute[] = [
 
 export default async function Page({ params }: PageProps) {
     const { categorySlug, productSlug } = await params;
-    const category = await getCategoryFromSlug(categorySlug);
     const product = await getProductFromSlug(categorySlug, productSlug);
 
-    const otherProducts = category.products
-        .filter((p) => p.id !== product.id)
-        .slice(0, 4);
+    const category = product.category;
+    const otherProducts = category.products.slice(0, 4);
 
     return (
         <main>
@@ -83,7 +80,7 @@ export default async function Page({ params }: PageProps) {
                             <p className="font-sans font-semibold">
                                 {product.price.toFixed(2)} €
                             </p>
-                            <AddToCartButton product={product} variant="primary" fullWidth={false}/>
+                            <AddToCartButton product={product} variant="primary" fullWidth={false} />
                         </div>
 
                         <SectionContainer>
